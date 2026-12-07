@@ -1,0 +1,29 @@
+kiosko-plugin-sports
+Copyright (c) 2026 Loksly. MIT licence (see LICENSE).
+
+Formula 1 data
+--------------
+The calendar, session times and standings come from the Jolpica F1 API
+(https://api.jolpi.ca, https://github.com/jolpica/jolpica-f1), a free,
+volunteer-run successor of the Ergast API. Its terms of use (TERMS.md of its
+repository, read on 7 December 2026) let it be used non-commercially and put
+its data under the Creative Commons Attribution-NonCommercial-ShareAlike 4.0
+licence (https://creativecommons.org/licenses/by-nc-sa/4.0/). Every widget
+paints the credit "Jolpica F1 · CC BY-NC-SA 4.0" at its foot. The plugin is
+free software and sells nothing; it doesn't wrap, proxy or resell the data.
+
+The plugin keeps to Jolpica's rate limits (4 requests a second, 500 an hour,
+shared by everyone behind the same address): it asks only what can have
+changed (see README), keeps it in its cache folder, names itself in its
+User-Agent and leaves Jolpica alone for as long as it says after a 429.
+
+Formula 1, F1 and Grand Prix names are trademarks of their owners; the plugin
+is not associated with them.
+
+Recorded answers
+----------------
+src/fixtures holds Jolpica's answers as they were on 7 December 2026: the 2026
+calendar, the drivers' and constructors' standings after its last round, and
+the (still empty) 2027 calendar, under the licence above. The race weekend of
+the samples (src/f1/demo.ts) is made up; their standings are the real 2026
+final ones, from those answers.

@@ -1,0 +1,345 @@
+{
+  "manifest": 1,
+  "id": "sports",
+  "package": "kiosko-plugin-sports",
+  "name": {
+    "en": "Sports",
+    "es": "Deportes",
+    "de": "Sport",
+    "zh-Hans": "体育",
+    "zh-Hant": "體育"
+  },
+  "version": "0.1.0",
+  "description": {
+    "en": "Sports on the panel. Formula 1: the next Grand Prix with a countdown to each session at your local time, and the drivers’ and constructors’ standings, from Jolpica. No key, no account.",
+    "es": "Deportes en el panel. Fórmula 1: el próximo Gran Premio con cuenta atrás a cada sesión a tu hora, y las clasificaciones de pilotos y constructores, de Jolpica. Sin clave ni cuenta.",
+    "de": "Sport auf dem Panel. Formel 1: der nächste Grand Prix mit Countdown zu jeder Session in deiner Ortszeit sowie Fahrer- und Konstrukteurswertung, von Jolpica. Ohne Schlüssel, ohne Konto.",
+    "zh-Hans": "面板上的体育。一级方程式：下一站大奖赛，按当地时间显示每节倒计时，以及车手和车队积分榜，数据来自 Jolpica。无需密钥或账号。",
+    "zh-Hant": "面板上的體育。一級方程式：下一站大獎賽，按當地時間顯示每節倒數，以及車手和車隊積分榜，資料來自 Jolpica。無需金鑰或帳號。"
+  },
+  "author": "Loksly",
+  "license": "MIT",
+  "homepage": "https://github.com/kiosko-lcd/kiosko-plugin-sports#readme",
+  "repository": "https://github.com/kiosko-lcd/kiosko-plugin-sports",
+  "icon": "trophy",
+  "sdk": "^0.2.0",
+  "platforms": [
+    "linux",
+    "darwin",
+    "win32"
+  ],
+  "languages": [
+    "en",
+    "es",
+    "de",
+    "zh-Hant",
+    "zh-Hans"
+  ],
+  "categories": [
+    "info"
+  ],
+  "tags": [
+    "f1",
+    "formula 1",
+    "motorsport",
+    "countdown",
+    "sports",
+    "standings"
+  ],
+  "permissions": {
+    "network": [
+      "api.jolpi.ca"
+    ]
+  },
+  "riskyOptions": [],
+  "requires": [],
+  "optional": [],
+  "widgets": [
+    {
+      "type": "sports/f1-next",
+      "name": {
+        "en": "F1: next Grand Prix",
+        "es": "F1: próximo Gran Premio",
+        "de": "F1: nächster Grand Prix",
+        "zh-Hans": "F1：下一站大奖赛",
+        "zh-Hant": "F1：下一站大獎賽"
+      },
+      "description": {
+        "en": "The next Formula 1 Grand Prix: a countdown to its next session (or to the race) and the weekend’s sessions at your local time; \"Live now\" during one. Between seasons, the champion. Grand Prix and circuit names as Jolpica writes them, in English.",
+        "es": "El próximo Gran Premio de Fórmula 1: cuenta atrás hasta su próxima sesión (o hasta la carrera) y las sesiones del fin de semana a tu hora; «En directo» durante una. Entre temporadas, el campeón. Los nombres de Grandes Premios y circuitos, como los escribe Jolpica, en inglés.",
+        "de": "Der nächste Formel-1-Grand-Prix: ein Countdown bis zur nächsten Session (oder zum Rennen) und die Sessions des Wochenendes in deiner Ortszeit; „Jetzt live“ während einer. Zwischen den Saisons der Weltmeister. Namen von Grands Prix und Strecken wie bei Jolpica, auf Englisch.",
+        "zh-Hans": "下一站一级方程式大奖赛：距下一节（或正赛）的倒计时，以及按当地时间显示的周末各节；进行中时显示“正在进行”。休赛期显示车手冠军。大奖赛和赛道名称沿用 Jolpica 的英文写法。",
+        "zh-Hant": "下一站一級方程式大獎賽：距下一節（或正賽）的倒數，以及按當地時間顯示的週末各節；進行中時顯示「正在進行」。休賽期顯示車手冠軍。大獎賽和賽道名稱沿用 Jolpica 的英文寫法。"
+      },
+      "icon": "flag",
+      "category": "info",
+      "tags": [
+        "f1",
+        "formula 1",
+        "motorsport",
+        "countdown",
+        "sports"
+      ],
+      "size": {
+        "min": {
+          "w": 200,
+          "h": 90
+        },
+        "preferred": {
+          "w": 480,
+          "h": 240
+        }
+      },
+      "chrome": "card",
+      "sources": [
+        "sports/f1"
+      ],
+      "options": {
+        "default": {
+          "countdownTo": "session",
+          "showSessions": true
+        },
+        "x-ui": {},
+        "type": "object",
+        "properties": {
+          "countdownTo": {
+            "title": "Count down to",
+            "default": "session",
+            "x-ui": {
+              "label": {
+                "en": "Count down to",
+                "es": "Cuenta atrás hasta",
+                "de": "Countdown bis",
+                "zh-Hans": "倒计时目标",
+                "zh-Hant": "倒數目標"
+              },
+              "labels": {
+                "session": {
+                  "en": "The next session",
+                  "es": "La próxima sesión",
+                  "de": "Zur nächsten Session",
+                  "zh-Hans": "下一节",
+                  "zh-Hant": "下一節"
+                },
+                "race": {
+                  "en": "The race",
+                  "es": "La carrera",
+                  "de": "Zum Rennen",
+                  "zh-Hans": "正赛",
+                  "zh-Hant": "正賽"
+                }
+              }
+            },
+            "type": "string",
+            "enum": [
+              "session",
+              "race"
+            ]
+          },
+          "showSessions": {
+            "title": "Show the weekend’s sessions",
+            "description": "At this screen’s local time, where there is room.",
+            "default": true,
+            "x-ui": {
+              "label": {
+                "en": "Show the weekend’s sessions",
+                "es": "Mostrar las sesiones del fin de semana",
+                "de": "Sessions des Wochenendes zeigen",
+                "zh-Hans": "显示周末各节",
+                "zh-Hant": "顯示週末各節"
+              },
+              "help": {
+                "en": "At this screen’s local time, where there is room.",
+                "es": "A la hora local de esta pantalla, donde haya sitio.",
+                "de": "In der Ortszeit dieses Bildschirms, wo Platz ist.",
+                "zh-Hans": "按本屏幕的当地时间，有空间时显示。",
+                "zh-Hant": "按本螢幕的當地時間，有空間時顯示。"
+              }
+            },
+            "type": "boolean"
+          }
+        }
+      },
+      "screenshot": "docs/f1-next.png",
+      "animated": false,
+      "urgent": true
+    },
+    {
+      "type": "sports/f1-standings",
+      "name": {
+        "en": "F1: standings",
+        "es": "F1: clasificación",
+        "de": "F1: Wertung",
+        "zh-Hans": "F1：积分榜",
+        "zh-Hant": "F1：積分榜"
+      },
+      "description": {
+        "en": "The Formula 1 drivers’ or constructors’ standings: position, name, points and, where there is room, the team and the gap to the leader. The driver or team you follow picked out. Names as Jolpica writes them.",
+        "es": "La clasificación de pilotos o de constructores de Fórmula 1: posición, nombre, puntos y, donde quepa, el equipo y la distancia al líder. El piloto o equipo al que sigues, resaltado. Los nombres, como los escribe Jolpica.",
+        "de": "Die Fahrer- oder Konstrukteurswertung der Formel 1: Platz, Name, Punkte und, wo Platz ist, Team und Abstand zur Spitze. Der Fahrer oder das Team, dem du folgst, hervorgehoben. Namen wie bei Jolpica.",
+        "zh-Hans": "一级方程式车手或车队积分榜：名次、名称、积分，空间足够时还显示车队和与领先者的分差。突出显示你关注的车手或车队。名称沿用 Jolpica 的写法。",
+        "zh-Hant": "一級方程式車手或車隊積分榜：名次、名稱、積分，空間足夠時還顯示車隊和與領先者的分差。突出顯示你關注的車手或車隊。名稱沿用 Jolpica 的寫法。"
+      },
+      "icon": "trophy",
+      "category": "info",
+      "tags": [
+        "f1",
+        "formula 1",
+        "motorsport",
+        "standings",
+        "sports"
+      ],
+      "size": {
+        "min": {
+          "w": 160,
+          "h": 110
+        },
+        "preferred": {
+          "w": 360,
+          "h": 300
+        }
+      },
+      "chrome": "card",
+      "sources": [
+        "sports/f1"
+      ],
+      "options": {
+        "default": {
+          "table": "drivers",
+          "rows": 0,
+          "follow": ""
+        },
+        "x-ui": {},
+        "type": "object",
+        "properties": {
+          "table": {
+            "title": "Standings",
+            "default": "drivers",
+            "x-ui": {
+              "label": {
+                "en": "Standings",
+                "es": "Clasificación",
+                "de": "Wertung",
+                "zh-Hans": "积分榜",
+                "zh-Hant": "積分榜"
+              },
+              "labels": {
+                "drivers": {
+                  "en": "Drivers",
+                  "es": "Pilotos",
+                  "de": "Fahrer",
+                  "zh-Hans": "车手",
+                  "zh-Hant": "車手"
+                },
+                "teams": {
+                  "en": "Constructors",
+                  "es": "Constructores",
+                  "de": "Konstrukteure",
+                  "zh-Hans": "车队",
+                  "zh-Hant": "車隊"
+                }
+              }
+            },
+            "type": "string",
+            "enum": [
+              "drivers",
+              "teams"
+            ]
+          },
+          "rows": {
+            "title": "Rows",
+            "description": "0: as many as fit.",
+            "default": 0,
+            "x-ui": {
+              "label": {
+                "en": "Rows",
+                "es": "Filas",
+                "de": "Zeilen",
+                "zh-Hans": "行数",
+                "zh-Hant": "列數"
+              },
+              "help": {
+                "en": "0: as many as fit.",
+                "es": "0: todas las que quepan.",
+                "de": "0: so viele, wie passen.",
+                "zh-Hans": "0：能放下多少显示多少。",
+                "zh-Hant": "0：能放下多少顯示多少。"
+              }
+            },
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 30
+          },
+          "follow": {
+            "title": "Driver or team you follow",
+            "description": "Picked out in the table, and shown at its foot when further down. A driver’s three letters (VER) or a team’s name.",
+            "default": "",
+            "x-ui": {
+              "label": {
+                "en": "Driver or team you follow",
+                "es": "Piloto o equipo al que sigues",
+                "de": "Fahrer oder Team, dem du folgst",
+                "zh-Hans": "关注的车手或车队",
+                "zh-Hant": "關注的車手或車隊"
+              },
+              "help": {
+                "en": "Picked out in the table, and shown at its foot when further down. A driver’s three letters (VER) or a team’s name.",
+                "es": "Resaltado en la tabla, y mostrado al pie si está más abajo. Las tres letras de un piloto (VER) o el nombre de un equipo.",
+                "de": "In der Tabelle hervorgehoben und unten gezeigt, wenn weiter hinten. Die drei Buchstaben eines Fahrers (VER) oder der Name eines Teams.",
+                "zh-Hans": "在表中突出显示；若排名靠后，则显示在表底。车手的三字母代码（VER）或车队名称。",
+                "zh-Hant": "在表中突出顯示；若排名靠後，則顯示在表底。車手的三字母代碼（VER）或車隊名稱。"
+              },
+              "choices": {
+                "source": "sports/f1",
+                "list": "follow"
+              }
+            },
+            "type": "string"
+          }
+        }
+      },
+      "screenshot": "docs/f1-standings.png",
+      "animated": false,
+      "urgent": false
+    }
+  ],
+  "sources": [
+    {
+      "type": "sports/f1",
+      "name": {
+        "en": "Formula 1",
+        "es": "Fórmula 1",
+        "de": "Formel 1",
+        "zh-Hans": "一级方程式",
+        "zh-Hant": "一級方程式"
+      },
+      "description": {
+        "en": "The Formula 1 season from Jolpica: the calendar with every session’s time, and the drivers’ and constructors’ standings. Asked only when they can have changed.",
+        "es": "La temporada de Fórmula 1 de Jolpica: el calendario con la hora de cada sesión y las clasificaciones de pilotos y constructores. Solo se pregunta cuando pueden haber cambiado.",
+        "de": "Die Formel-1-Saison von Jolpica: der Kalender mit der Zeit jeder Session und die Fahrer- und Konstrukteurswertung. Nur abgefragt, wenn sie sich geändert haben können.",
+        "zh-Hans": "来自 Jolpica 的一级方程式赛季：含每节时间的赛历，以及车手和车队积分榜。只在可能变化时才查询。",
+        "zh-Hant": "來自 Jolpica 的一級方程式賽季：含每節時間的賽曆，以及車手和車隊積分榜。只在可能變化時才查詢。"
+      },
+      "polled": true,
+      "intervalMs": 900000,
+      "options": null
+    }
+  ],
+  "interludes": [],
+  "templates": [],
+  "support": {
+    "issues": "https://github.com/kiosko-lcd/kiosko-plugin-sports/issues",
+    "docs": "https://github.com/kiosko-lcd/kiosko-plugin-sports#readme"
+  },
+  "resources": {
+    "memoryMb": 20,
+    "cpu": "low",
+    "note": {
+      "en": "Only text: the season’s calendar and standings, kept in a small file of its cache folder.",
+      "es": "Solo texto: el calendario y las clasificaciones de la temporada, en un fichero pequeño de su carpeta de caché.",
+      "de": "Nur Text: Kalender und Wertungen der Saison, in einer kleinen Datei seines Cache-Ordners.",
+      "zh-Hans": "只有文字：赛季赛历和积分榜，保存在缓存文件夹中的一个小文件里。",
+      "zh-Hant": "只有文字：賽季賽曆和積分榜，保存在快取資料夾中的一個小檔案裡。"
+    }
+  }
+}
