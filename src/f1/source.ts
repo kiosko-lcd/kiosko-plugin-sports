@@ -44,6 +44,8 @@ interface Kept {
   data?: F1Data;
   /** When each part was last asked (or, after a failure, when it counts as asked so it is due again in a while). */
   asked: { schedule: number; standings: number; next: number };
+  /** Why the last read failed while there was nothing to show: said again until the next try. */
+  error?: string;
 }
 
 const fileOf = (dir: string) => join(dir, 'f1.json');
@@ -51,7 +53,12 @@ const fileOf = (dir: string) => join(dir, 'f1.json');
 function readKept(dir: string): Kept {
   try {
     const k = JSON.parse(readFileSync(fileOf(dir), 'utf8')) as Kept;
-    return { ...(k.data ? { data: k.data } : {}), asked: { schedule: k.asked?.schedule ?? 0, standings: k.asked?.standings ?? 0, next: k.asked?.next ?? 0 } };
+    const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : 0);
+    return {
+      ...(k.data?.season && Array.isArray(k.data.races) ? { data: k.data } : {}),
+      asked: { schedule: num(k.asked?.schedule), standings: num(k.asked?.standings), next: num(k.asked?.next) },
+      ...(typeof k.error === 'string' ? { error: k.error } : {}),
+    };
   } catch {
     return { asked: { schedule: 0, standings: 0, next: 0 } };
   }
@@ -70,9 +77,9 @@ export const http = { get: (): HttpClient => (shared ??= createHttp({ agent: AGE
 
 const get = async (url: string, signal: AbortSignal | undefined) => (await http.get().json(url, { ...(signal ? { signal } : {}), maxBytes: 512 * 1024 })).data;
 
-/** When a failed part may be asked again: when the service said, or in a while. */
+/** When a failed part may be asked again: in a while, or later if the service said so. */
 function failedAt(err: unknown, now: number, every: number): number {
-  const at = err instanceof HttpError && err.retryAt ? err.retryAt : now + RETRY_MS;
+  const at = Math.max(now + RETRY_MS, err instanceof HttpError && err.retryAt ? err.retryAt : 0);
   return at - every;
 }
 
@@ -83,11 +90,24 @@ export async function readF1(cacheDir: string, now: number, signal?: AbortSignal
   let firstError: unknown;
   const { asked } = kept;
   try {
-    // The calendar.
-    if (!data || now - asked.schedule >= SCHEDULE_EVERY) {
+    // The calendar. Even with nothing to show, not again before it is due: a failure waits its while.
+    if (now - asked.schedule >= SCHEDULE_EVERY) {
       try {
-        const s = parseSchedule(await get(scheduleUrl('current'), signal));
+        let s = parseSchedule(await get(scheduleUrl('current'), signal));
         if (!s || !s.season) throw new Error('Jolpica: no calendar in its answer');
+        // From 1 January Jolpica's "current" is the new year, with no races until its calendar is
+        // out: the season just over stays (its champion, its final standings), the new one awaited.
+        if (!s.races.length && (!data || data.season < s.season)) {
+          const awaited = s.season;
+          if (!data || data.season !== awaited - 1) {
+            const last = parseSchedule(await get(scheduleUrl(awaited - 1), signal));
+            if (last?.season && last.races.length) s = last;
+          } else s = { season: data.season, races: data.races };
+          if (s.season === awaited - 1) {
+            data = { ...(data?.season === s.season ? data : {}), season: s.season, races: s.races, nextSeason: { season: awaited, races: [] } };
+            asked.next = now;
+          }
+        }
         if (data && data.season !== s.season) {
           // A new season: last season's standings and next-season calendar no longer apply.
           data = { season: s.season, races: s.races };
@@ -100,7 +120,11 @@ export async function readF1(cacheDir: string, now: number, signal?: AbortSignal
         asked.schedule = failedAt(err, now, SCHEDULE_EVERY);
       }
     }
-    if (!data) throw firstError ?? new Error('Jolpica: nothing to show');
+    if (!data) {
+      if (firstError) kept.error = firstError instanceof Error ? firstError.message : String(firstError);
+      throw firstError ?? new Error(`${kept.error ?? 'Jolpica: nothing to show yet'} (asking again at ${new Date(asked.schedule + SCHEDULE_EVERY).toISOString()})`);
+    }
+    delete kept.error;
     // The standings.
     const finished = lastFinished(data.races, now, RESULTS_AFTER);
     const shown = data.drivers?.season === data.season ? data.drivers.round : 0;
@@ -139,7 +163,7 @@ export async function readF1(cacheDir: string, now: number, signal?: AbortSignal
     return data;
   } finally {
     try {
-      writeKept(cacheDir, { ...(data ? { data } : {}), asked });
+      writeKept(cacheDir, { ...(data ? { data } : {}), asked, ...(kept.error ? { error: kept.error } : {}) });
     } catch {
       /* a cache that can't be written is only a cache */
     }

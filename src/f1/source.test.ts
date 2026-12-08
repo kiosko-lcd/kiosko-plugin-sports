@@ -103,3 +103,40 @@ test('Jolpica busy: what it had stays, asked again when it says; with nothing ye
   useFetch(jolpica({ '/ergast/f1/current.json': 503 }).fetch, () => now);
   await assert.rejects(readF1(tempDir(), now), /503/);
 });
+
+test('1 January: Jolpica’s "current" is the new year with no races; the season just over stays, with its champion', async () => {
+  const dir = tempDir();
+  let now = at('2026-12-31T20:00:00Z');
+  useFetch(jolpica().fetch, () => now);
+  await readF1(dir, now);
+  // As Jolpica answers from 1 January until the new calendar is in (recorded: 2027.json, no races).
+  const january = jolpica({ '/ergast/f1/current.json': fixture('schedule-2027.json') });
+  now = at('2027-01-01T09:00:00Z');
+  useFetch(january.fetch, () => now);
+  const d = await readF1(dir, now);
+  assert.equal(d.season, 2026);
+  assert.equal(d.races.length, 23);
+  assert.equal(d.drivers!.season, 2026);
+  assert.deepEqual(d.nextSeason, { season: 2027, races: [] });
+  assert.ok(!january.paths().includes('/ergast/f1/2027.json'), 'just told: not asked again at once');
+  // Installed on 1 January, with nothing kept: last season's calendar instead.
+  const fresh = jolpica({ '/ergast/f1/current.json': fixture('schedule-2027.json') });
+  useFetch(fresh.fetch, () => now);
+  const f = await readF1(tempDir(), now);
+  assert.equal(f.season, 2026);
+  assert.equal(f.drivers!.rows[0]!.code, 'ANT');
+  assert.deepEqual(fresh.paths(), ['/ergast/f1/current.json', '/ergast/f1/2026.json', '/ergast/f1/2026/driverStandings.json', '/ergast/f1/2026/constructorStandings.json']);
+});
+
+test('nothing kept and Jolpica failing: not asked again every minute, the same error meanwhile', async () => {
+  const dir = tempDir();
+  let now = at('2026-06-01T10:00:00Z');
+  const down = jolpica({ '/ergast/f1/current.json': 503 });
+  useFetch(down.fetch, () => now);
+  await assert.rejects(readF1(dir, now), /503/);
+  for (let i = 0; i < 10; i++) await assert.rejects(readF1(dir, (now += 60_000)), /503.*asking again at/);
+  assert.equal(down.asked.length, 1, 'ten minutes of retries by Kiosko, one request');
+  now += 6 * 60_000;
+  await assert.rejects(readF1(dir, now), /503/);
+  assert.equal(down.asked.length, 2);
+});
