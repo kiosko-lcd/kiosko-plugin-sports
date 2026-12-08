@@ -33,7 +33,7 @@ export default definePlugin({
   homepage: 'https://github.com/kiosko-lcd/kiosko-plugin-sports#readme',
   repository: 'https://github.com/kiosko-lcd/kiosko-plugin-sports',
   icon: 'trophy',
-  sdk: '^0.2.0',
+  sdk: '^0.2.12',
   platforms: ['linux', 'darwin', 'win32'],
   languages: LANGUAGES,
   // Jolpica's API. Nothing else.
