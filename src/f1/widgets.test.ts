@@ -94,10 +94,40 @@ test('standings: final ones after the last round, “after round n” before; th
   // As many rows as asked.
   const three = renderWidget(f1Standings, { sources: src(season), now, size: { w: 360, h: 300 }, options: { rows: 3 } });
   assert.ok(three.texts.includes('Russell') && !three.texts.includes('Norris'), three.texts.join(' | '));
+  // The ones left out are counted, never cut in silence.
+  const n = season.drivers!.rows.length - 3;
+  assert.ok(three.texts.includes(`+${n} more`), three.texts.join(' | '));
+  const small = renderWidget(f1Standings, { sources: src(season), now, size: { w: 320, h: 240 } });
+  assert.ok(small.texts.some((t) => /^\+\d+ more$/.test(t)), small.texts.join(' | '));
+  const all = renderWidget(f1Standings, { sources: src(season), now, size: { w: 600, h: 1200 } });
+  assert.ok(!all.texts.some((t) => /more$/.test(t)), 'all of them fit: no line');
 });
 
 test('no standings yet: empty, so the tile shows something else', () => {
   const { drivers: _d, teams: _t, ...none } = season;
   assert.equal(widgetState(f1Standings, 'empty', { sources: src(none) }), true);
   assert.equal(widgetState(f1Standings, 'empty', { sources: src(season) }), false);
+});
+
+test('a season with no races yet (its calendar not out): said so, with last season’s champion; never “is over”', () => {
+  const now = at('2027-01-02T10:00:00Z');
+  const d: F1Data = { season: 2027, races: [], ...(season.drivers ? { drivers: season.drivers } : {}) };
+  const r = renderWidget(f1Next, { sources: src(d), now, size: { w: 480, h: 240 } });
+  assert.ok(r.texts.includes('The 2027 calendar isn’t out yet'), r.texts.join(' | '));
+  assert.ok(r.texts.includes('Champion 2026') && r.texts.includes('Andrea Kimi Antonelli'), r.texts.join(' | '));
+  assert.ok(!r.texts.some((t) => /is over/.test(t)));
+  const redraw = f1Next.redraw as (ctx: { sources: Record<string, unknown>; now: number }) => unknown;
+  assert.equal(redraw({ sources: src(d), now }), 'never', 'nothing changes between seasons but the data');
+  assert.equal(redraw({ sources: src(season), now: at('2026-12-05T12:00:00Z') }), 'minute');
+});
+
+test('a session with no time yet counts whole days to its day, as Jolpica writes it, not to a made-up noon', () => {
+  const day = (iso: string) => Date.parse(`${iso}T12:00:00Z`);
+  const race = { ...season.races[0]!, season: 2027, sessions: [{ kind: 'fp1' as const, start: day('2027-03-12'), timed: false }, { kind: 'race' as const, start: day('2027-03-14'), timed: false }] };
+  const d: F1Data = { season: 2027, races: [race] };
+  const texts = (iso: string) => renderWidget(f1Next, { sources: src(d), now: at(iso), size: { w: 480, h: 240 }, options: { countdownTo: 'race' } }).texts;
+  assert.ok(texts('2026-12-12T15:59:00Z').includes('92 d'), texts('2026-12-12T15:59:00Z').join(' | '));
+  assert.ok(!texts('2026-12-12T15:59:00Z').some((t) => / h$/.test(t)));
+  assert.ok(texts('2027-03-13T12:00:00Z').includes('1 d'));
+  assert.ok(texts('2027-03-14T08:00:00Z').includes('Today'), texts('2027-03-14T08:00:00Z').join(' | '));
 });

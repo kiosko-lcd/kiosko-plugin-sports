@@ -27,6 +27,7 @@ export const SESSION_SHORT: Record<SessionKind, Localized> = {
 export const W = {
   round: L('Round {n} of {of}', 'Carrera {n} de {of}', 'Lauf {n} von {of}', '第 {n} 站，共 {of} 站', '第 {n} 站，共 {of} 站'),
   roundShort: L('R{n}/{of}', 'C{n}/{of}', 'L{n}/{of}', '{n}/{of}', '{n}/{of}'),
+  today: L('Today', 'Hoy', 'Heute', '今天', '今天'),
   live: L('Live now', 'En directo', 'Jetzt live', '正在进行', '正在進行'),
   startedAgo: L('started {ago}', 'empezó {ago}', 'begann {ago}', '{ago}开始', '{ago}開始'),
   seasonOver: L('Season {season} is over', 'Temporada {season} terminada', 'Saison {season} ist vorbei', '{season} 赛季已结束', '{season} 賽季已結束'),

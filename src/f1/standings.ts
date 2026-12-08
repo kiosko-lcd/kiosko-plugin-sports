@@ -4,7 +4,7 @@
  * fit (or as asked); the driver or team you follow picked out, and shown at
  * the foot when they are further down.
  */
-import { defineWidget, t, type Graphics, type RenderContext } from '@kiosko/sdk';
+import { defineWidget, drawMore, listLayout, listOptions, t, type Graphics, type RenderContext } from '@kiosko/sdk';
 import { drawCredit, fill } from '../draw.ts';
 import { L } from '../i18n.ts';
 import { demoF1 } from './demo.ts';
@@ -19,13 +19,7 @@ const options = t.object({
     label: L('Standings', 'Clasificación', 'Wertung', '积分榜', '積分榜'),
     labels: { drivers: W.drivers, teams: W.teams },
   }),
-  rows: t.integer({
-    default: 0,
-    min: 0,
-    max: 30,
-    label: L('Rows', 'Filas', 'Zeilen', '行数', '列數'),
-    help: L('0: as many as fit.', '0: todas las que quepan.', '0: so viele, wie passen.', '0：能放下多少显示多少。', '0：能放下多少顯示多少。'),
-  }),
+  ...listOptions(),
   follow: t.string({
     label: L('Driver or team you follow', 'Piloto o equipo al que sigues', 'Fahrer oder Team, dem du folgst', '关注的车手或车队', '關注的車手或車隊'),
     help: L(
@@ -99,13 +93,15 @@ function render(g: Graphics, ctx: Ctx): void {
   const top = box.y + hs * 1.7;
   const avail = room - hs * 1.7;
 
-  // Rows: as many as fit at a legible size, or as many as asked.
+  // Rows: as many as fit at a legible size, or as many as asked, sharing the height; "+N more" under them when some are left out.
   // Asked for: as many as fit at 13 px a row at least. Otherwise: as many as fit at a size legible from afar.
   const minRow = ctx.options.rows > 0 ? 13 : Math.max(14, Math.min(40, avail / 12));
-  const fit = Math.max(1, Math.floor(avail / minRow));
   const want = ctx.options.rows > 0 ? Math.min(ctx.options.rows, tb.rows.length) : tb.rows.length;
-  const n = Math.min(want, fit);
-  const rowH = Math.min(avail / n, 46);
+  const each = Math.min(avail / Math.min(want, Math.max(1, Math.floor(avail / minRow))), 46);
+  const plan = listLayout({ x: box.x, y: top, w: box.w, h: avail }, tb.rows.length, ctx.options, { sizes: { 'one-line': { min: each, max: each } } });
+  const n = plan.shown;
+  const rowH = plan.rowH;
+  if (!n) return;
   let shown = tb.rows.slice(0, n);
   const followed = tb.rows.find((r) => r.followed);
   // The followed one further down takes the last line.
@@ -145,6 +141,7 @@ function render(g: Graphics, ctx: Ctx): void {
     kit.drawTracked(g, String(r.points), box.x + box.w - (showGap ? gapW + size * 0.6 : 0), y, { ...bold, color, align: 'right' });
     if (showGap) kit.drawTracked(g, r.points === leader ? '' : `−${leader - r.points}`, box.x + box.w, y, { ...font, color: theme.colors.inkFaint, align: 'right' });
   });
+  drawMore(g, ctx, plan, { indent: posW });
 }
 
 export const f1Standings = defineWidget({

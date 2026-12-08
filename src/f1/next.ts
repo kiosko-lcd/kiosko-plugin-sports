@@ -61,6 +61,20 @@ function line(g: Graphics, ctx: Ctx, text: string, x: number, y: number, w: numb
   ctx.kit.drawTracked(g, ctx.kit.truncate(g, text, w, font), x, y, font);
 }
 
+const DAY = 86_400_000;
+
+/**
+ * How long until a session. One with no time yet (Jolpica gives only its day) in whole days, counted
+ * from today to the day as Jolpica writes it: "92 d", never "92 d 4 h" from a made-up noon.
+ */
+export function untilText(ctx: Pick<Ctx, 'fmt' | 'now' | 't'>, s: Session): string {
+  if (s.timed) return ctx.fmt.duration(s.start - ctx.now, { round: 'up' });
+  const day = new Date(s.start);
+  const today = new Date(ctx.now);
+  const days = Math.round((Date.UTC(day.getUTCFullYear(), day.getUTCMonth(), day.getUTCDate()) - Date.UTC(today.getFullYear(), today.getMonth(), today.getDate())) / DAY);
+  return days >= 1 ? ctx.fmt.duration(days * DAY, { compact: true }) : ctx.t(W.today);
+}
+
 const whenOf = (ctx: Ctx, s: Session) => (s.timed ? dayTime(ctx, s.start) : shortDate(ctx, s.start));
 
 /** Whether the sessions go one in two lines (the name, then its time) in `w`: a narrow column. */
@@ -102,7 +116,7 @@ function render(g: Graphics, ctx: Ctx): void {
   const d = dataOf(ctx.sources);
   const st = stateOf(d, ctx.now, ctx.options.countdownTo);
   if (!d || !st) return;
-  const { box, kit, theme, fmt } = ctx;
+  const { box, kit, theme } = ctx;
   const foot = drawCredit(g, ctx, CREDIT);
   const room = box.h - foot;
   const ink = theme.colors.ink;
@@ -110,9 +124,12 @@ function render(g: Graphics, ctx: Ctx): void {
 
   if (st.over || !st.race) {
     // Between seasons: who won it, and that the next calendar isn't out; the lines centred.
-    const champ = d.drivers && d.drivers.season === d.season && d.drivers.round >= d.races.length ? d.drivers.rows[0] : undefined;
+    // A season with no races yet (its calendar not out, and the last one unknown): that, and last season's champion.
+    const awaiting = !d.races.length;
+    const champSeason = awaiting ? d.season - 1 : d.season;
+    const champ = d.drivers && d.drivers.season === champSeason && (awaiting || d.drivers.round >= d.races.length) ? d.drivers.rows[0] : undefined;
     const s = Math.round(Math.max(9, Math.min(22, room * 0.08)));
-    const over = fill(ctx.t(W.seasonOver), { season: d.season });
+    const over = fill(ctx.t(awaiting ? W.noCalendar : W.seasonOver), { season: d.season });
     const headFont = { size: Math.round(Math.max(12, Math.min(48, room * 0.18))), family: theme.fonts.sansBold, color: ink };
     headFont.size = Math.min(headFont.size, kit.fitSize(g, over, box.w, headFont, 10));
     // Each line with how much it matters (the least first to go).
@@ -120,11 +137,11 @@ function render(g: Graphics, ctx: Ctx): void {
     if (champ) {
       const nameFont = { size: Math.round(Math.max(11, Math.min(44, room * 0.16))), family: theme.fonts.sansBold, color: theme.colors.accent };
       nameFont.size = Math.min(nameFont.size, kit.fitSize(g, `${champ.given} ${champ.family}`, box.w, nameFont, 10));
-      lines.push([ctx.t(W.champion), { size: s, family: theme.fonts.sans, color: dim, smallCaps: true, tracking: 0.5 }, s * 1.4, 2]);
+      lines.push([awaiting ? `${ctx.t(W.champion)} ${champSeason}` : ctx.t(W.champion), { size: s, family: theme.fonts.sans, color: dim, smallCaps: true, tracking: 0.5 }, s * 1.4, 2]);
       lines.push([`${champ.given} ${champ.family}`, nameFont, nameFont.size * 1.2, 1]);
       lines.push([champ.team, { size: s, family: theme.fonts.sans, color: dim }, s * 1.9, 3]);
     }
-    lines.push([fill(ctx.t(W.noCalendar), { season: d.season + 1 }), { size: s, family: theme.fonts.sans, color: theme.colors.inkFaint }, s * 1.4, 4]);
+    if (!awaiting) lines.push([fill(ctx.t(W.noCalendar), { season: d.season + 1 }), { size: s, family: theme.fonts.sans, color: theme.colors.inkFaint }, s * 1.4, 4]);
     // Whatever doesn't fit goes, the least needed first.
     while (lines.length > 1 && lines.reduce((a, l) => a + l[2], 0) > room) {
       const least = Math.max(...lines.map((l) => l[3]));
@@ -191,7 +208,7 @@ function render(g: Graphics, ctx: Ctx): void {
       line(g, ctx, `${ctx.t(SESSION_NAMES[st.target.kind])} · ${when}`, box.x, y + ls * 1.1, leftW, { size: ls, family: theme.fonts.sans, color: dim });
       y += parts.label;
     }
-    const text = fmt.duration(st.target.start - ctx.now, { round: 'up' });
+    const text = untilText(ctx, st.target);
     valueFont.size = Math.min(vs, kit.fitSize(g, text, leftW, valueFont, 10));
     line(g, ctx, text, box.x, y + valueFont.size * 0.95, leftW, valueFont);
   }
@@ -229,7 +246,8 @@ export const f1Next = defineWidget({
   size: { min: { w: 200, h: 90 }, preferred: { w: 480, h: 240 } },
   options,
   sources: [F1],
-  redraw: 'minute',
+  // Each minute for the countdown; between seasons nothing changes but the data.
+  redraw: ({ sources, now }) => (stateOf(dataOf(sources), now, 'session')?.over ? 'never' : 'minute'),
   urgent: ({ sources, now }) => {
     const st = stateOf(dataOf(sources), now, 'session');
     return st?.live?.kind === 'race';
