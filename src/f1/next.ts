@@ -55,10 +55,12 @@ export function stateOf(d: F1Data | undefined, now: number, to: 'session' | 'rac
 }
 
 type Ctx = RenderContext<typeof options.default, unknown>;
-type Font = { size: number; family: string; color: string; smallCaps?: boolean; tracking?: number };
+type Font = { size: number; family: string; color: string; smallCaps?: boolean; tracking?: number; ink?: boolean };
 
+/** A line cut to fit `w`, placed and measured by its ink: a big bold "Q" or "J" can paint before its origin, past the tile's edge. */
 function line(g: Graphics, ctx: Ctx, text: string, x: number, y: number, w: number, font: Font): void {
-  ctx.kit.drawTracked(g, ctx.kit.truncate(g, text, w, font), x, y, font);
+  const f = { ...font, ink: true };
+  ctx.kit.drawTracked(g, ctx.kit.truncate(g, text, w, f), x, y, f);
 }
 
 const DAY = 86_400_000;
@@ -130,12 +132,12 @@ function render(g: Graphics, ctx: Ctx): void {
     const champ = d.drivers && d.drivers.season === champSeason && (awaiting || d.drivers.round >= d.races.length) ? d.drivers.rows[0] : undefined;
     const s = Math.round(Math.max(9, Math.min(22, room * 0.08)));
     const over = fill(ctx.t(awaiting ? W.noCalendar : W.seasonOver), { season: d.season });
-    const headFont = { size: Math.round(Math.max(12, Math.min(48, room * 0.18))), family: theme.fonts.sansBold, color: ink };
+    const headFont = { size: Math.round(Math.max(12, Math.min(48, room * 0.18))), family: theme.fonts.sansBold, color: ink, ink: true };
     headFont.size = Math.min(headFont.size, kit.fitSize(g, over, box.w, headFont, 10));
     // Each line with how much it matters (the least first to go).
     const lines: [string, Font, number, number][] = [[over, headFont, headFont.size * 1.5, 0]];
     if (champ) {
-      const nameFont = { size: Math.round(Math.max(11, Math.min(44, room * 0.16))), family: theme.fonts.sansBold, color: theme.colors.accent };
+      const nameFont = { size: Math.round(Math.max(11, Math.min(44, room * 0.16))), family: theme.fonts.sansBold, color: theme.colors.accent, ink: true };
       nameFont.size = Math.min(nameFont.size, kit.fitSize(g, `${champ.given} ${champ.family}`, box.w, nameFont, 10));
       lines.push([awaiting ? `${ctx.t(W.champion)} ${champSeason}` : ctx.t(W.champion), { size: s, family: theme.fonts.sans, color: dim, smallCaps: true, tracking: 0.5 }, s * 1.4, 2]);
       lines.push([`${champ.given} ${champ.family}`, nameFont, nameFont.size * 1.2, 1]);
@@ -163,7 +165,7 @@ function render(g: Graphics, ctx: Ctx): void {
   // Sizes from the height; the parts that don't fit are left out, the least needed first.
   const hs = Math.round(Math.max(9, Math.min(20, room * 0.065)));
   let ns = Math.round(Math.max(12, Math.min(60, room * 0.13)));
-  const nameFont = { size: ns, family: theme.fonts.sansBold, color: ink };
+  const nameFont = { size: ns, family: theme.fonts.sansBold, color: ink, ink: true };
   ns = nameFont.size = Math.max(10, Math.min(ns, kit.fitSize(g, race.name, leftW, nameFont, 10)));
   const ps = Math.round(Math.max(9, Math.min(28, ns * 0.55)));
   const ls = Math.round(Math.max(9, Math.min(28, room * 0.07)));
@@ -193,7 +195,7 @@ function render(g: Graphics, ctx: Ctx): void {
     y += parts.place;
   }
   // The countdown (or what is on now).
-  const valueFont = { size: vs, family: theme.fonts.sansBold, color: theme.colors.accent };
+  const valueFont = { size: vs, family: theme.fonts.sansBold, color: theme.colors.accent, ink: true };
   if (st.live) {
     if (parts.label) {
       line(g, ctx, ctx.t(W.live), box.x, y + ls * 1.1, leftW, { size: ls, family: theme.fonts.sansBold, color: theme.colors.alert, smallCaps: true, tracking: 0.6 });
