@@ -84,7 +84,9 @@ function render(g: Graphics, ctx: Ctx): void {
     return;
   }
   // The heading: which table, after which round (or final).
-  const hs = Math.round(Math.max(9, Math.min(18, room * 0.07)));
+  // The ceilings of the text are those of a tile of a panel; a bigger one raises them.
+  const k = Math.min(3, Math.max(1, Math.min(box.w / 480, box.h / 260)));
+  const hs = Math.round(Math.max(9, Math.min(18 * k, room * 0.07)));
   const what = ctx.t(ctx.options.table === 'drivers' ? W.drivers : W.teams);
   const when = tb.final ? fill(ctx.t(W.final), { season: tb.season }) : fill(ctx.t(W.afterRound), { n: tb.round, of: tb.rounds });
   const headFont = { size: hs, family: theme.fonts.sans, color: theme.colors.inkDim, smallCaps: true, tracking: 0.6 };
@@ -97,7 +99,7 @@ function render(g: Graphics, ctx: Ctx): void {
   // Asked for: as many as fit at 13 px a row at least. Otherwise: as many as fit at a size legible from afar.
   const minRow = ctx.options.rows > 0 ? 13 : Math.max(14, Math.min(40, avail / 12));
   const want = ctx.options.rows > 0 ? Math.min(ctx.options.rows, tb.rows.length) : tb.rows.length;
-  const each = Math.min(avail / Math.min(want, Math.max(1, Math.floor(avail / minRow))), 46);
+  const each = Math.min(avail / Math.min(want, Math.max(1, Math.floor(avail / minRow))), 46 * k);
   const plan = listLayout({ x: box.x, y: top, w: box.w, h: avail }, tb.rows.length, ctx.options, { sizes: { 'one-line': { min: each, max: each } } });
   const n = plan.shown;
   const rowH = plan.rowH;
@@ -106,7 +108,7 @@ function render(g: Graphics, ctx: Ctx): void {
   const followed = tb.rows.find((r) => r.followed);
   // The followed one further down takes the last line.
   if (followed && !shown.includes(followed) && n >= 2) shown = [...shown.slice(0, n - 1), followed];
-  const size = Math.round(Math.max(9, Math.min(30, rowH * 0.68)));
+  const size = Math.round(Math.max(9, Math.min(30 * k, rowH * 0.68)));
   const font = { size, family: theme.fonts.sans, color: ink };
   const bold = { size, family: theme.fonts.sansBold, color: ink };
   const leader = tb.rows[0]!.points;
