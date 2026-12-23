@@ -9,7 +9,7 @@
     "zh-Hans": "体育",
     "zh-Hant": "體育"
   },
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": {
     "en": "Sports on the panel. Formula 1: the next Grand Prix with a countdown to each session at your local time, and the drivers’ and constructors’ standings, from Jolpica. No key, no account.",
     "es": "Deportes en el panel. Fórmula 1: el próximo Gran Premio con cuenta atrás a cada sesión a tu hora, y las clasificaciones de pilotos y constructores, de Jolpica. Sin clave ni cuenta.",
